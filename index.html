@@ -54,6 +54,37 @@ footer{margin-top:42px;font:11px Arial,sans-serif;letter-spacing:.1em;color:#815
 .signature{margin-top:25px;text-align:center;font-size:16px;line-height:1.6;color:#865d68;font-weight:bold}
 .close{display:block;margin:25px auto 0;border:1px solid #c17fa5;background:linear-gradient(135deg,#d98db5,#a96898);color:white;border-radius:30px;padding:11px 25px;font:12px Arial,sans-serif;letter-spacing:.1em;cursor:pointer;box-shadow:0 4px 12px #c98bb455}
 @media(max-width:600px){main{padding:27px 13px 45px}.village{height:190px;margin:14px auto 0}.realistic-village svg{border-radius:14px}.grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}.door{min-height:78px}.door .number{font-size:23px}.letter{padding:29px 20px}.letter p{font-size:17px}}
+
+/* Extensions du village enchanté */
+.village{animation:villageGlow 5s ease-in-out infinite alternate}
+@keyframes villageGlow{from{filter:drop-shadow(0 8px 16px #9b719a44)}to{filter:drop-shadow(0 10px 24px #fff8)}}
+.village:after{content:"";position:absolute;left:53%;top:3%;width:18px;height:40px;border-radius:50%;background:radial-gradient(ellipse,#fff9 0,transparent 70%);filter:blur(5px);animation:chimneySmoke 4s ease-out infinite;pointer-events:none}
+@keyframes chimneySmoke{0%{transform:translate(0,20px) scale(.5);opacity:0}35%{opacity:.7}100%{transform:translate(18px,-34px) scale(1.7);opacity:0}}
+body.night{background:radial-gradient(ellipse at 50% 8%,#615477 0,#302d50 58%,#171d38 100%);--ink:#fffafd}
+body.night h1,body.night .subtitle,body.night .countdown,body.night .note,body.night footer{color:#fff0fa}
+body.night .village{filter:drop-shadow(0 0 28px #d9b8ff88)}
+body.night .village svg{filter:brightness(.78) saturate(.9)}
+body.night .moon{box-shadow:0 0 45px #fff8d9,0 0 90px #fff8}
+body[data-stage="mid"] .village svg{filter:saturate(1.2) brightness(1.04)}
+body[data-stage="late"] .village svg{filter:saturate(1.35) brightness(1.08) drop-shadow(0 0 8px #fff)}
+body[data-stage="late"] .star{animation:twinkle 1.3s ease-in-out infinite alternate}
+.tools{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:10px;margin:12px auto 24px;max-width:760px}
+.tool-btn{border:1px solid #fff9;background:#fff7;color:#815e7b;border-radius:30px;padding:10px 15px;font:12px Arial,sans-serif;cursor:pointer;box-shadow:0 4px 14px #9d759933}
+body.night .tool-btn{background:#ffffff1c;color:#fff;border-color:#ffffff66}
+.gift-count{font:12px Arial,sans-serif;color:#815e7b}
+body.night .gift-count{color:#fff}
+.globe{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;background:radial-gradient(circle at 35% 25%,#fff 0 5%,#e8f7ff 35%,#b5d5e9 75%,#fff 100%);border:2px solid #fff;box-shadow:0 0 12px #fff8;font-size:19px}
+.globe.shake{animation:globeShake .65s ease}
+@keyframes globeShake{0%,100%{transform:rotate(0)}20%{transform:rotate(-18deg) scale(1.08)}40%{transform:rotate(18deg)}60%{transform:rotate(-12deg)}80%{transform:rotate(9deg)}}
+.door.secret:after{content:"✉";position:absolute;right:9px;top:7px;font-size:14px;color:#fff3c9;text-shadow:0 0 8px #fff}
+.door.collected{outline:2px solid #fff2bd;outline-offset:2px}
+.letter.final{background:radial-gradient(circle at 50% 0,#fff,#fff0f7 65%,#ffe1ed);box-shadow:0 0 0 5px #ffe8ad,0 18px 70px #5a365966,0 0 55px #fff}
+.letter.final:after{content:"✦  ✧  ✦  ✧  ✦";display:block;text-align:center;color:#d9a64e;font-size:22px;margin-top:12px;animation:twinkle 1s infinite alternate}
+.gift-action{display:block;margin:18px auto 0;border:1px solid #d5a5bd;background:#fff7fb;color:#986487;border-radius:22px;padding:9px 16px;font:12px Arial,sans-serif;cursor:pointer}
+.secret-note{max-width:760px;margin:14px auto;color:#946b88;font:12px Arial,sans-serif}
+body.night .secret-note{color:#fff}
+@media(max-width:600px){.tools{gap:7px}.tool-btn{padding:9px 12px;font-size:11px}}
+
 </style>
 </head>
 <body>
@@ -119,11 +150,13 @@ footer{margin-top:42px;font:11px Arial,sans-serif;letter-spacing:.1em;color:#815
 <g stroke="#fff" stroke-width="2" opacity=".7"><path d="M90 42v20m-10-10h20M590 42v20m-10-10h20M810 94v20m-10-10h20"/></g>
 </svg></div>
 <div class="countdown" id="countdown">Le village se prépare à ouvrir ses portes…</div>
+<div class="tools"><button class="tool-btn" id="nightToggle" type="button">☾ Ambiance nocturne</button><button class="tool-btn" id="globeButton" type="button"><span class="globe" id="globe">❄</span> Secouer la boule à neige</button><span class="gift-count" id="giftCount">0 / 24 cadeaux découverts</span></div>
+<div class="secret-note" id="secretHint">Certaines portes cachent une enveloppe secrète…</div>
 <section class="grid" id="doors" aria-label="Les 24 portes du calendrier"></section>
 <p class="note" id="hint">Une porte s'ouvre chaque jour, du 1er au 24 décembre.<br>Les portes déjà découvertes restent accessibles.</p>
 <footer>FAIT AVEC TOUTE LA TENDRESSE DU MONDE</footer>
 </main>
-<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="letterTitle"><article class="letter"><small id="letterDay">Une merveille pour toi</small><h2 id="letterTitle">Un petit mot</h2><p id="letterText"></p><div class="signature" id="signature"></div><button class="close" id="close">Refermer doucement</button></article></div>
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="letterTitle"><article class="letter"><small id="letterDay">Une merveille pour toi</small><h2 id="letterTitle">Un petit mot</h2><p id="letterText"></p><div class="signature" id="signature"></div><button class="gift-action" id="giftAction" type="button">Découvrir mon petit cadeau</button><button class="close" id="close">Refermer doucement</button></article></div>
 <script>
 const messages = [
 ["Un nouveau chapitre","Décembre est là, et avec lui 24 petites parenthèses rien que pour toi. J'espère que ce calendrier te rappellera chaque jour une chose : tu as encore tellement de belles choses à vivre. Avance avec ton énergie, tes envies et ta jolie personnalité. Cette aventure est la tienne."],
@@ -152,26 +185,39 @@ const messages = [
 ["Joyeux Noël, Blybly","Si je pouvais déposer quelque chose au pied de ton sapin, ce serait une grande réserve de confiance, de sérénité, de rires et de belles surprises. Je te souhaite de croire en tes rêves, de te sentir aimée et de ne jamais oublier la personne précieuse que tu es. Merci d'être toi. Profite de cette journée, de sa magie et de tous les petits bonheurs qu'elle peut t'apporter. Et surtout, n'oublie jamais que je suis dans ton équipe, que je crois en toi et que je te souhaite le meilleur, aujourd'hui et pour la suite."]
 ];
 const grid=document.getElementById('doors'), modal=document.getElementById('modal');
+const secretDays=[4,9,14,19,23];
+const gifts=['Une étoile porte-bonheur','Un flocon de courage','Une étincelle de confiance','Un vœu rien que pour toi','Une dose de douceur','Un sourire en réserve','Un petit rayon de soleil','Une clé pour oser','Une pluie de chance','Un instant de paix','Une couronne de fierté','Un éclat de rire','Une pincée de magie','Un souffle de motivation','Un cœur rempli de douceur','Un rêve à poursuivre','Une force supplémentaire','Une lumière à garder','Un souhait merveilleux','Un cadeau de sérénité','Une surprise du destin','Un souvenir lumineux','Une promesse de joie','Toute la magie de Noël'];
+let currentDay=0;
+function collected(){try{return JSON.parse(localStorage.getItem('village24-gifts')||'[]')}catch(e){return []}}
+function updateGiftCount(){document.getElementById('giftCount').textContent=collected().length+' / 24 cadeaux découverts'}
+function isAvailable(day){const today=new Date();today.setHours(0,0,0,0);return preview||today>=new Date(today.getFullYear(),11,day)}
 const now=new Date(), year=now.getFullYear(), start=new Date(year,11,1), end=new Date(year,11,24);
 const preview=new URLSearchParams(location.search).has('preview');
 function render(){
  const today=new Date();today.setHours(0,0,0,0);
  const dec1=new Date(today.getFullYear(),11,1);const dec24=new Date(today.getFullYear(),11,24);
  const daysLeft=Math.max(0,Math.ceil((dec1-today)/86400000));
+ const toChristmas=Math.max(0,Math.ceil((dec24-today)/86400000));
+ document.body.dataset.stage=today.getDate()<9?'early':today.getDate()<17?'mid':'late';
  const countdown=document.getElementById('countdown');
  if(today<dec1)countdown.textContent='Ouverture dans '+daysLeft+' jour'+(daysLeft>1?'s':'')+' · Rendez-vous le 1er décembre';
  else if(today>dec24)countdown.textContent='Le village garde ses merveilles ouvertes, profite-en encore';
- else countdown.textContent='Une nouvelle porte t’attend aujourd’hui';
+ else countdown.textContent=toChristmas===0?'C’est le grand jour de Noël !':'Plus que '+toChristmas+' jour'+(toChristmas>1?'s':'')+' avant Noël · Une nouvelle porte t’attend';
  if(preview){countdown.textContent='APERÇU DU VILLAGE · Les 24 portes sont visibles pour tester';document.getElementById('hint').textContent='Mode aperçu : tu peux découvrir les 24 messages. Sans ce mode, chaque porte respecte sa date d’ouverture.'}
  for(let i=1;i<=24;i++){
   const available=preview||today>=new Date(today.getFullYear(),11,i);
   const b=document.createElement('button');b.className='door '+(available?'openable':'locked')+(available&&!preview&&today>new Date(today.getFullYear(),11,i)?' past':'');b.disabled=!available;b.innerHTML='<span class="number">'+String(i).padStart(2,'0')+'</span><span class="label">'+(available?'Découvrir':'Verrouillée')+'</span>';
+  if(secretDays.includes(i))b.classList.add('secret');
+  if(collected().includes(i))b.classList.add('collected');
   if(available)b.addEventListener('click',()=>openLetter(i));grid.appendChild(b);
  }
 }
-function openLetter(day){const [title,body]=messages[day-1];document.getElementById('letterDay').textContent='Merveille numéro '+String(day).padStart(2,'0');document.getElementById('letterTitle').textContent=title;document.getElementById('letterText').textContent=body;document.getElementById('signature').textContent=day===24?'🤍✨TA BESTIE DE TA VIE ✨🩷':'';modal.classList.add('show')}
+function openLetter(day){currentDay=day;const [title,body]=messages[day-1];const secret=secretDays.includes(day);document.getElementById('letterDay').textContent=secret?'Une enveloppe secrète t’attend · Jour '+day:'Merveille numéro '+String(day).padStart(2,'0');document.getElementById('letterTitle').textContent=secret?'✉ '+title:title;document.getElementById('letterText').textContent=body+(secret?'\\n\\nPS : cette enveloppe était cachée rien que pour toi. Garde cette petite surprise comme un porte-bonheur.':'');document.getElementById('signature').textContent=day===24?'🤍✨TA BESTIE DE TA VIE ✨🩷':'';document.querySelector('.letter').classList.toggle('final',day===24);const action=document.getElementById('giftAction');const done=collected().includes(day);action.textContent=done?'Cadeau déjà découvert : '+gifts[day-1]:'Découvrir mon cadeau surprise';action.disabled=done;action.style.opacity=done?'.65':'1';modal.classList.add('show')}
 function closeLetter(){modal.classList.remove('show')}
-document.getElementById('close').addEventListener('click',closeLetter);modal.addEventListener('click',e=>{if(e.target===modal)closeLetter()});document.addEventListener('keydown',e=>{if(e.key==='Escape')closeLetter()});render();
+document.getElementById('giftAction').addEventListener('click',()=>{if(!currentDay||collected().includes(currentDay))return;const list=collected();list.push(currentDay);localStorage.setItem('village24-gifts',JSON.stringify(list));document.getElementById('giftAction').textContent='Ton cadeau : '+gifts[currentDay-1]+' ✨';document.getElementById('giftAction').disabled=true;updateGiftCount();const btn=grid.children[currentDay-1];if(btn)btn.classList.add('collected')});
+document.getElementById('nightToggle').addEventListener('click',()=>{document.body.classList.toggle('night');document.getElementById('nightToggle').textContent=document.body.classList.contains('night')?'☀ Revenir au jour':'☾ Ambiance nocturne'});
+document.getElementById('globeButton').addEventListener('click',()=>{const globe=document.getElementById('globe');globe.classList.remove('shake');void globe.offsetWidth;globe.classList.add('shake');document.body.classList.add('snowstorm');setTimeout(()=>document.body.classList.remove('snowstorm'),900)});
+document.getElementById('close').addEventListener('click',closeLetter);modal.addEventListener('click',e=>{if(e.target===modal)closeLetter()});document.addEventListener('keydown',e=>{if(e.key==='Escape')closeLetter()});render();updateGiftCount();
 </script>
 </body>
 </html>
