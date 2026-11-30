@@ -85,6 +85,8 @@ body.night .gift-count{color:#fff}
 body.night .secret-note{color:#fff}
 @media(max-width:600px){.tools{gap:7px}.tool-btn{padding:9px 12px;font-size:11px}}
 
+
+body.snowstorm:before,body.snowstorm:after{opacity:1;animation-duration:3.2s;background-size:150px 170px}
 </style>
 </head>
 <body>
@@ -188,7 +190,7 @@ const grid=document.getElementById('doors'), modal=document.getElementById('moda
 const secretDays=[4,9,14,19,23];
 const gifts=['Une étoile porte-bonheur','Un flocon de courage','Une étincelle de confiance','Un vœu rien que pour toi','Une dose de douceur','Un sourire en réserve','Un petit rayon de soleil','Une clé pour oser','Une pluie de chance','Un instant de paix','Une couronne de fierté','Un éclat de rire','Une pincée de magie','Un souffle de motivation','Un cœur rempli de douceur','Un rêve à poursuivre','Une force supplémentaire','Une lumière à garder','Un souhait merveilleux','Un cadeau de sérénité','Une surprise du destin','Un souvenir lumineux','Une promesse de joie','Toute la magie de Noël'];
 let currentDay=0;
-function collected(){try{return JSON.parse(localStorage.getItem('village24-gifts')||'[]')}catch(e){return []}}
+function collected(){try{return JSON.parse(localStorage.getItem('village24-gifts-v2')||'[]')}catch(e){return []}}
 function updateGiftCount(){document.getElementById('giftCount').textContent=collected().length+' / 24 cadeaux découverts'}
 function isAvailable(day){const today=new Date();today.setHours(0,0,0,0);return preview||today>=new Date(today.getFullYear(),11,day)}
 const now=new Date(), year=now.getFullYear(), start=new Date(year,11,1), end=new Date(year,11,24);
@@ -212,9 +214,9 @@ function render(){
   if(available)b.addEventListener('click',()=>openLetter(i));grid.appendChild(b);
  }
 }
-function openLetter(day){currentDay=day;const [title,body]=messages[day-1];const secret=secretDays.includes(day);document.getElementById('letterDay').textContent=secret?'Une enveloppe secrète t’attend · Jour '+day:'Merveille numéro '+String(day).padStart(2,'0');document.getElementById('letterTitle').textContent=secret?'✉ '+title:title;document.getElementById('letterText').textContent=body+(secret?'\\n\\nPS : cette enveloppe était cachée rien que pour toi. Garde cette petite surprise comme un porte-bonheur.':'');document.getElementById('signature').textContent=day===24?'🤍✨TA BESTIE DE TA VIE ✨🩷':'';document.querySelector('.letter').classList.toggle('final',day===24);const action=document.getElementById('giftAction');const done=collected().includes(day);action.textContent=done?'Cadeau déjà découvert : '+gifts[day-1]:'Découvrir mon cadeau surprise';action.disabled=done;action.style.opacity=done?'.65':'1';modal.classList.add('show')}
+function openLetter(day){currentDay=day;const [title,body]=messages[day-1];const secret=secretDays.includes(day);document.getElementById('letterDay').textContent=secret?'Une enveloppe secrète t’attend · Jour '+day:'Merveille numéro '+String(day).padStart(2,'0');document.getElementById('letterTitle').textContent=secret?'✉ '+title:title;document.getElementById('letterText').textContent=body+(secret?'\n\nPS : cette enveloppe était cachée rien que pour toi. Garde cette petite surprise comme un porte-bonheur.':'');document.getElementById('signature').textContent=day===24?'🤍✨TA BESTIE DE TA VIE ✨🩷':'';document.querySelector('.letter').classList.toggle('final',day===24);const action=document.getElementById('giftAction');const done=collected().includes(day);action.textContent=done?'Cadeau déjà découvert : '+gifts[day-1]:'Découvrir mon cadeau surprise';action.disabled=done;action.style.opacity=done?'.65':'1';modal.classList.add('show')}
 function closeLetter(){modal.classList.remove('show')}
-document.getElementById('giftAction').addEventListener('click',()=>{if(!currentDay||collected().includes(currentDay))return;const list=collected();list.push(currentDay);localStorage.setItem('village24-gifts',JSON.stringify(list));document.getElementById('giftAction').textContent='Ton cadeau : '+gifts[currentDay-1]+' ✨';document.getElementById('giftAction').disabled=true;updateGiftCount();const btn=grid.children[currentDay-1];if(btn)btn.classList.add('collected')});
+document.getElementById('giftAction').addEventListener('click',()=>{if(!currentDay||collected().includes(currentDay))return;const list=collected();list.push(currentDay);localStorage.setItem('village24-gifts-v2',JSON.stringify(list));document.getElementById('giftAction').textContent='Ton cadeau : '+gifts[currentDay-1]+' ✨';document.getElementById('giftAction').disabled=true;updateGiftCount();const btn=grid.children[currentDay-1];if(btn)btn.classList.add('collected')});
 document.getElementById('nightToggle').addEventListener('click',()=>{document.body.classList.toggle('night');document.getElementById('nightToggle').textContent=document.body.classList.contains('night')?'☀ Revenir au jour':'☾ Ambiance nocturne'});
 document.getElementById('globeButton').addEventListener('click',()=>{const globe=document.getElementById('globe');globe.classList.remove('shake');void globe.offsetWidth;globe.classList.add('shake');document.body.classList.add('snowstorm');setTimeout(()=>document.body.classList.remove('snowstorm'),900)});
 document.getElementById('close').addEventListener('click',closeLetter);modal.addEventListener('click',e=>{if(e.target===modal)closeLetter()});document.addEventListener('keydown',e=>{if(e.key==='Escape')closeLetter()});render();updateGiftCount();
